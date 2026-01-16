@@ -2,15 +2,19 @@ import { useUsers } from "@/hooks/use-users";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Mail, Briefcase } from "lucide-react";
+import { AddUserDialog } from "./team/add-user-dialog";
 
 export default function UsersPage() {
   const { data: users, isLoading } = useUsers();
 
   return (
     <div className="p-8 max-w-[1600px] mx-auto">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-foreground">Team Members</h1>
-        <p className="text-muted-foreground mt-1">Directory of all active workspace users</p>
+      <div className="flex justify-between items-center mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-foreground">Team Members</h1>
+          <p className="text-muted-foreground mt-1">Directory of all active workspace users</p>
+        </div>
+        <AddUserDialog />
       </div>
 
       {isLoading ? (
