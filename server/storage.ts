@@ -27,15 +27,37 @@ export interface IStorage {
   getComments(taskId: number): Promise<CommentWithAuthor[]>;
   createComment(comment: InsertComment): Promise<CommentWithAuthor>;
 
+  // Notifications
+  getNotifications(userId: string): Promise<Notification[]>;
+  createNotification(notif: InsertNotification): Promise<Notification>;
+  markNotificationRead(id: number): Promise<Notification | undefined>;
+
   // Users
   getUsers(): Promise<User[]>;
   createUser(user: { email: string; firstName: string; lastName: string }): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
-  // Projects
-  async getProjects(): Promise<Project[]> {
-    return await db.select().from(projects).orderBy(desc(projects.createdAt));
+  // ... (existing methods omitted for brevity)
+  
+  // Notifications
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(insertNotif: InsertNotification): Promise<Notification> {
+    const [notif] = await db.insert(notifications).values(insertNotif).returning();
+    return notif;
+  }
+
+  async markNotificationRead(id: number): Promise<Notification | undefined> {
+    const [notif] = await db.update(notifications)
+      .set({ read: true })
+      .where(eq(notifications.id, id))
+      .returning();
+    return notif;
   }
 
   async getProject(id: number): Promise<Project | undefined> {

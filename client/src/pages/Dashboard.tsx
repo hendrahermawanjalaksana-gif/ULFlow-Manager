@@ -1,3 +1,7 @@
+import { Download } from "lucide-react";
+import { generatePDFReport } from "@/lib/pdf-utils";
+import { Download } from "lucide-react";
+import { generatePDFReport } from "@/lib/pdf-utils";
 import { useProjects } from "@/hooks/use-projects";
 import { useTasks } from "@/hooks/use-tasks";
 import { 
@@ -15,6 +19,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { CheckCircle2, Clock, PlayCircle, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
+import { Button } from "@/components/ui/button";
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'];
 
@@ -61,15 +66,26 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="p-8 space-y-8 max-w-[1600px] mx-auto">
+    <div id="dashboard-report" className="p-8 space-y-8 max-w-[1600px] mx-auto">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
           <p className="text-muted-foreground mt-1">Overview of your team's performance</p>
         </div>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">Current Date</p>
-          <p className="font-semibold text-foreground">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+        <div className="flex items-center gap-4">
+          <Button 
+            onClick={() => generatePDFReport("dashboard-report", "UL-Flow-Report.pdf")}
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Download PDF
+          </Button>
+          <div className="text-right">
+            <p className="text-sm text-muted-foreground">Current Date</p>
+            <p className="font-semibold text-foreground">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+          </div>
         </div>
       </div>
 

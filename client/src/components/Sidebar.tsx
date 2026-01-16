@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { NotificationBell } from "./NotificationBell";
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -40,6 +41,7 @@ export function AppSidebar() {
           </div>
           <span className="text-xl font-bold font-display tracking-tight text-foreground">UL Flow</span>
         </div>
+        <NotificationBell />
       </div>
 
       <div className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">

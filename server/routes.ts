@@ -70,10 +70,23 @@ export async function registerRoutes(
     res.json(task);
   });
 
-  app.post(api.tasks.create.path, isAuthenticated, async (req, res) => {
+  app.post(api.tasks.create.path, isAuthenticated, async (req: any, res) => {
     try {
       const input = api.tasks.create.input.parse(req.body);
       const task = await storage.createTask(input);
+      
+      // Notification for assigned user
+      if (task.assigneeId) {
+        await storage.createNotification({
+          userId: task.assigneeId,
+          title: "New Task Assigned",
+          message: `You have been assigned to task: ${task.title}`,
+          type: "task_assigned",
+          link: `/tasks`,
+          read: false
+        });
+      }
+
       res.status(201).json(task);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -81,6 +94,17 @@ export async function registerRoutes(
       }
       throw err;
     }
+  });
+
+  app.get(api.notifications.list.path, isAuthenticated, async (req: any, res) => {
+    const notifs = await storage.getNotifications(req.user.claims.sub);
+    res.json(notifs);
+  });
+
+  app.patch(api.notifications.markRead.path, isAuthenticated, async (req, res) => {
+    const notif = await storage.markNotificationRead(Number(req.params.id));
+    if (!notif) return res.status(404).json({ message: "Notification not found" });
+    res.json(notif);
   });
 
   app.patch(api.tasks.update.path, isAuthenticated, async (req, res) => {
