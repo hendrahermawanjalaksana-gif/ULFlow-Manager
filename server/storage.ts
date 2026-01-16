@@ -1,9 +1,10 @@
 import { db } from "./db";
 import {
-  projects, tasks, users, comments,
+  projects, tasks, users, comments, notifications,
   type Project, type InsertProject, type UpdateProjectRequest,
   type Task, type InsertTask, type UpdateTaskRequest, type User,
-  type Comment, type InsertComment, type CommentWithAuthor
+  type Comment, type InsertComment, type CommentWithAuthor,
+  type Notification, type InsertNotification
 } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { authStorage } from "./replit_integrations/auth/storage";
@@ -58,6 +59,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(notifications.id, id))
       .returning();
     return notif;
+  }
+
+  // Projects
+  async getProjects(): Promise<Project[]> {
+    return await db.select().from(projects).orderBy(desc(projects.createdAt));
   }
 
   async getProject(id: number): Promise<Project | undefined> {
