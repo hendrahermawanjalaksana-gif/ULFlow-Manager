@@ -28,8 +28,6 @@ export async function registerRoutes(
   app.post(api.projects.create.path, isAuthenticated, async (req, res) => {
     try {
       const input = api.projects.create.input.parse(req.body);
-      // Auto-assign creator as manager if not specified? 
-      // For now, assume managerId comes from frontend or is optional
       const project = await storage.createProject(input);
       res.status(201).json(project);
     } catch (err) {
@@ -104,61 +102,47 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  // === Comments ===
+  app.get(api.comments.list.path, isAuthenticated, async (req, res) => {
+    const comments = await storage.getComments(Number(req.params.taskId));
+    res.json(comments);
+  });
+
+  app.post(api.comments.create.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const input = api.comments.create.input.parse(req.body);
+      const comment = await storage.createComment({
+        ...input,
+        taskId: Number(req.params.taskId),
+        authorId: req.user.claims.sub
+      });
+      res.status(201).json(comment);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
   // === Users ===
   app.get(api.users.list.path, isAuthenticated, async (req, res) => {
     const users = await storage.getUsers();
     res.json(users);
   });
 
-  // === Seed Data ===
-  // Seed only if no projects exist
-  const existingProjects = await storage.getProjects();
-  if (existingProjects.length === 0) {
-    console.log("Seeding database...");
-    
-    // Create a demo project
-    const project = await storage.createProject({
-      name: "Website Redesign",
-      description: "Overhaul of the corporate website with new branding.",
-      status: "active",
-      startDate: new Date(),
-      endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30), // 30 days
-    });
-
-    // Create some tasks
-    await storage.createTask({
-      projectId: project.id,
-      title: "Design Homepage Mockups",
-      description: "Create 3 variations of the homepage design.",
-      status: "done",
-      priority: "high",
-      startDate: new Date(),
-      dueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 3),
-      progress: 100
-    });
-
-    await storage.createTask({
-      projectId: project.id,
-      title: "Develop Frontend Components",
-      description: "Implement the shared UI components in React.",
-      status: "in_progress",
-      priority: "medium",
-      startDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 3),
-      dueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 10),
-      progress: 40
-    });
-
-    await storage.createTask({
-      projectId: project.id,
-      title: "API Integration",
-      description: "Connect frontend to backend endpoints.",
-      status: "todo",
-      priority: "high",
-      startDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 10),
-      dueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 15),
-      progress: 0
-    });
-  }
+  app.post(api.users.create.path, isAuthenticated, async (req, res) => {
+    try {
+      const input = api.users.create.input.parse(req.body);
+      const user = await storage.createUser(input);
+      res.status(201).json(user);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
 
   return httpServer;
 }

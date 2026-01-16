@@ -1,3 +1,4 @@
+import { CommentSection } from "@/components/task/comment-section";
 import { useState } from "react";
 import { useTasks, useCreateTask, useUpdateTask, useDeleteTask } from "@/hooks/use-tasks";
 import { useProjects } from "@/hooks/use-projects";
@@ -262,6 +263,7 @@ export default function Tasks() {
               }
             }}
           />
+          {editingTask && <CommentSection taskId={editingTask.id} />}
         </DialogContent>
       </Dialog>
     </div>

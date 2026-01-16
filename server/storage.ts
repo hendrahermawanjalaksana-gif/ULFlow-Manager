@@ -1,11 +1,12 @@
 import { db } from "./db";
 import {
-  projects, tasks, users,
+  projects, tasks, users, comments,
   type Project, type InsertProject, type UpdateProjectRequest,
-  type Task, type InsertTask, type UpdateTaskRequest, type User
+  type Task, type InsertTask, type UpdateTaskRequest, type User,
+  type Comment, type InsertComment, type CommentWithAuthor
 } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
-import { authStorage } from "./replit_integrations/auth/storage"; // Use auth storage for users
+import { eq, desc, and } from "drizzle-orm";
+import { authStorage } from "./replit_integrations/auth/storage";
 
 export interface IStorage {
   // Projects
@@ -22,8 +23,13 @@ export interface IStorage {
   updateTask(id: number, updates: UpdateTaskRequest): Promise<Task>;
   deleteTask(id: number): Promise<void>;
 
+  // Comments
+  getComments(taskId: number): Promise<CommentWithAuthor[]>;
+  createComment(comment: InsertComment): Promise<CommentWithAuthor>;
+
   // Users
   getUsers(): Promise<User[]>;
+  createUser(user: { email: string; firstName: string; lastName: string }): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -87,9 +93,43 @@ export class DatabaseStorage implements IStorage {
     await db.delete(tasks).where(eq(tasks.id, id));
   }
 
+  // Comments
+  async getComments(taskId: number): Promise<CommentWithAuthor[]> {
+    const results = await db.select({
+      comment: comments,
+      author: users
+    })
+    .from(comments)
+    .where(eq(comments.taskId, taskId))
+    .innerJoin(users, eq(comments.authorId, users.id))
+    .orderBy(desc(comments.createdAt));
+
+    return results.map(r => ({
+      ...r.comment,
+      author: r.author
+    }));
+  }
+
+  async createComment(insertComment: InsertComment): Promise<CommentWithAuthor> {
+    const [comment] = await db.insert(comments).values(insertComment).returning();
+    const [author] = await db.select().from(users).where(eq(users.id, insertComment.authorId));
+    return { ...comment, author };
+  }
+
   // Users
   async getUsers(): Promise<User[]> {
     return await db.select().from(users);
+  }
+
+  async createUser(userData: { email: string; firstName: string; lastName: string }): Promise<User> {
+    // Note: Replit Auth users are usually created via OIDC, but we can manually insert for "Add User" feature
+    // In a real app, you'd likely invite them or use a placeholder
+    const [user] = await db.insert(users).values({
+      email: userData.email,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+    }).returning();
+    return user;
   }
 }
 

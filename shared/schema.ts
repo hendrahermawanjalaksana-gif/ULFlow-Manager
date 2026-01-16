@@ -1,5 +1,5 @@
-import { pgTable, text, serial, integer, boolean, timestamp, date, jsonb } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { pgTable, text, serial, integer, boolean, timestamp, date, jsonb, varchar } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { users } from "./models/auth";
@@ -37,6 +37,15 @@ export const tasks = pgTable("tasks", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// === COMMENTS ===
+export const comments = pgTable("comments", {
+  id: serial("id").primaryKey(),
+  taskId: integer("task_id").references(() => tasks.id).notNull(),
+  authorId: text("author_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // === RELATIONS ===
 export const projectsRelations = relations(projects, ({ one, many }) => ({
   manager: one(users, {
@@ -55,6 +64,7 @@ export const tasksRelations = relations(tasks, ({ one, many }) => ({
     fields: [tasks.assigneeId],
     references: [users.id],
   }),
+  comments: many(comments),
   parent: one(tasks, {
     fields: [tasks.parentId],
     references: [tasks.id],
@@ -65,27 +75,44 @@ export const tasksRelations = relations(tasks, ({ one, many }) => ({
   }),
 }));
 
+export const commentsRelations = relations(comments, ({ one }) => ({
+  task: one(tasks, {
+    fields: [comments.taskId],
+    references: [tasks.id],
+  }),
+  author: one(users, {
+    fields: [comments.authorId],
+    references: [users.id],
+  }),
+}));
+
 export const usersRelations = relations(users, ({ many }) => ({
   managedProjects: many(projects),
   assignedTasks: many(tasks),
+  comments: many(comments),
 }));
 
 // === ZOD SCHEMAS ===
 export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertTaskSchema = createInsertSchema(tasks).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true });
 
 // === TYPES ===
 export type Project = typeof projects.$inferSelect;
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Task = typeof tasks.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
 
 // Request types
 export type CreateProjectRequest = InsertProject;
 export type UpdateProjectRequest = Partial<InsertProject>;
 export type CreateTaskRequest = InsertTask;
 export type UpdateTaskRequest = Partial<InsertTask>;
+export type CreateCommentRequest = InsertComment;
 
 // API Response types
 export type ProjectWithManager = Project & { manager?: typeof users.$inferSelect };
-export type TaskWithAssignee = Task & { assignee?: typeof users.$inferSelect };
+export type TaskWithAssignee = Task & { assignee?: typeof users.$inferSelect; comments?: CommentWithAuthor[] };
+export type CommentWithAuthor = Comment & { author: typeof users.$inferSelect };

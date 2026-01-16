@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertProjectSchema, insertTaskSchema, projects, tasks, users } from './schema';
+import { insertProjectSchema, insertTaskSchema, projects, tasks, users, comments, insertCommentSchema } from './schema';
 
 // Shared error schemas
 export const errorSchemas = {
@@ -63,7 +63,7 @@ export const api = {
   tasks: {
     list: {
       method: 'GET' as const,
-      path: '/api/tasks', // Query param ?projectId=...
+      path: '/api/tasks',
       input: z.object({
         projectId: z.string().optional(),
       }).optional(),
@@ -107,12 +107,43 @@ export const api = {
       },
     },
   },
+  comments: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/tasks/:taskId/comments',
+      responses: {
+        200: z.array(z.any()), // CommentWithAuthor type
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/tasks/:taskId/comments',
+      input: insertCommentSchema.omit({ taskId: true, authorId: true }),
+      responses: {
+        201: z.any(),
+        400: errorSchemas.validation,
+      },
+    },
+  },
   users: {
     list: {
       method: 'GET' as const,
-      path: '/api/users', // To assign tasks
+      path: '/api/users',
       responses: {
         200: z.array(z.custom<typeof users.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/users',
+      input: z.object({
+        email: z.string().email(),
+        firstName: z.string(),
+        lastName: z.string(),
+      }),
+      responses: {
+        201: z.custom<typeof users.$inferSelect>(),
+        400: errorSchemas.validation,
       },
     },
   },
