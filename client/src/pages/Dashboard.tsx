@@ -1,6 +1,4 @@
-import { Download } from "lucide-react";
-import { generatePDFReport } from "@/lib/pdf-utils";
-import { Download } from "lucide-react";
+import { Download, CheckCircle2, Clock, PlayCircle, AlertCircle } from "lucide-react";
 import { generatePDFReport } from "@/lib/pdf-utils";
 import { useProjects } from "@/hooks/use-projects";
 import { useTasks } from "@/hooks/use-tasks";
@@ -17,7 +15,6 @@ import {
   Cell 
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckCircle2, Clock, PlayCircle, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
