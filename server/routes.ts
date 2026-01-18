@@ -140,6 +140,31 @@ export async function registerRoutes(
         taskId: Number(req.params.taskId),
         authorId: req.user.claims.sub
       });
+
+      // Handle Mentions (@user)
+      const mentions = input.content.match(/@(\w+)/g);
+      if (mentions) {
+        const users = await storage.getUsers();
+        for (const mention of mentions) {
+          const username = mention.slice(1).toLowerCase();
+          const mentionedUser = users.find(u => 
+            u.firstName.toLowerCase() === username || 
+            u.lastName?.toLowerCase() === username
+          );
+
+          if (mentionedUser) {
+            await storage.createNotification({
+              userId: mentionedUser.id,
+              title: "You were mentioned",
+              message: `${req.user.claims.given_name} mentioned you in a comment`,
+              type: "mention",
+              link: `/tasks`,
+              read: false
+            });
+          }
+        }
+      }
+
       res.status(201).json(comment);
     } catch (err) {
       if (err instanceof z.ZodError) {
