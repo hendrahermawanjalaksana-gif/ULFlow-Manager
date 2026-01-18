@@ -9,6 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useUsers } from "@/hooks/use-users";
+import { cn, getUserColor } from "@/lib/utils";
 
 interface CommentSectionProps {
   taskId: number;
@@ -86,7 +87,9 @@ export function CommentSection({ taskId }: CommentSectionProps) {
               <CardContent className="pt-4 flex gap-3">
                 <Avatar className="h-8 w-8">
                   <AvatarImage src={c.author.profileImageUrl} />
-                  <AvatarFallback>{c.author.firstName?.[0]}{c.author.lastName?.[0]}</AvatarFallback>
+                  <AvatarFallback className={cn("text-white", getUserColor(c.authorId))}>
+                    {c.author.firstName?.[0]}{c.author.lastName?.[0]}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between">

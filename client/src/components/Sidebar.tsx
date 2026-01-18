@@ -12,7 +12,7 @@ import {
   LogOut,
   Menu
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getUserColor } from "@/lib/utils";
 import {
   Avatar,
   AvatarFallback,
@@ -69,7 +69,9 @@ export function AppSidebar() {
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="h-9 w-9 border border-border">
             <AvatarImage src={user?.profileImageUrl} />
-            <AvatarFallback>{user?.firstName?.[0]}{user?.lastName?.[0]}</AvatarFallback>
+            <AvatarFallback className={cn("text-white", user?.id ? getUserColor(user.id) : "bg-primary")}>
+              {user?.firstName?.[0]}{user?.lastName?.[0]}
+            </AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
             <span className="text-sm font-medium truncate text-foreground">{user?.firstName} {user?.lastName}</span>
