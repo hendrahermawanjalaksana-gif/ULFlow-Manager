@@ -130,8 +130,9 @@ export default function Tasks() {
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
                                   {...provided.dragHandleProps}
+                                  onClick={() => setEditingTask(task)}
                                   className={cn(
-                                    "bg-white p-4 rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow group relative",
+                                    "bg-white p-4 rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow group relative cursor-pointer",
                                     snapshot.isDragging && "shadow-lg rotate-2"
                                   )}
                                 >

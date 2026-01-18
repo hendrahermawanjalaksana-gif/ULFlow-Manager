@@ -70,15 +70,6 @@ export default function Dashboard() {
           <p className="text-muted-foreground mt-1">Overview of your team's performance</p>
         </div>
         <div className="flex items-center gap-4">
-          <Button 
-            onClick={() => generatePDFReport("dashboard-report", "UL-Flow-Report.pdf")}
-            variant="outline"
-            size="sm"
-            className="flex items-center gap-2"
-          >
-            <Download className="h-4 w-4" />
-            Download PDF
-          </Button>
           <div className="text-right">
             <p className="text-sm text-muted-foreground">Current Date</p>
             <p className="font-semibold text-foreground">{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
