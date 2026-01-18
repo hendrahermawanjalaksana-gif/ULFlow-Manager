@@ -265,19 +265,3 @@ function StatsCard({ title, value, icon: Icon, className }: any) {
     </Card>
   );
 }
-
-function StatsCard({ title, value, icon: Icon, className }: any) {
-  return (
-    <Card className="border-border shadow-sm hover:shadow-md transition-shadow">
-      <CardContent className="p-6 flex items-center gap-4">
-        <div className={`p-3 rounded-xl ${className}`}>
-          <Icon className="w-6 h-6" />
-        </div>
-        <div>
-          <p className="text-sm font-medium text-muted-foreground">{title}</p>
-          <h3 className="text-2xl font-bold text-foreground">{value}</h3>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
