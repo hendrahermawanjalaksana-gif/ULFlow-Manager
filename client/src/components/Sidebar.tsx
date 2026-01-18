@@ -34,7 +34,7 @@ export function AppSidebar() {
 
   return (
     <div className="flex h-screen w-64 flex-col bg-card border-r border-border shadow-sm">
-      <div className="p-6">
+      <div className="p-6 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
             <span className="text-white font-bold text-lg">UL</span>
