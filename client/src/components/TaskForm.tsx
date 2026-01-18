@@ -27,6 +27,8 @@ import {
 const formSchema = insertTaskSchema.extend({
   projectId: z.coerce.number(),
   progress: z.coerce.number().optional(),
+  startDate: z.preprocess((val) => (val === "" ? null : val), z.coerce.date().nullable().optional()),
+  dueDate: z.preprocess((val) => (val === "" ? null : val), z.coerce.date().nullable().optional()),
 });
 
 type TaskFormProps = {
@@ -186,8 +188,8 @@ export function TaskForm({ onSubmit, defaultValues, isLoading }: TaskFormProps) 
                   <Input 
                     type="date" 
                     {...field} 
-                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ""} 
-                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+                    value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : (typeof field.value === 'string' ? field.value.split('T')[0] : "")} 
+                    onChange={(e) => field.onChange(e.target.value || null)}
                   />
                 </FormControl>
                 <FormMessage />
@@ -205,8 +207,8 @@ export function TaskForm({ onSubmit, defaultValues, isLoading }: TaskFormProps) 
                   <Input 
                     type="date" 
                     {...field} 
-                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ""} 
-                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : null)}
+                    value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : (typeof field.value === 'string' ? field.value.split('T')[0] : "")} 
+                    onChange={(e) => field.onChange(e.target.value || null)}
                   />
                 </FormControl>
                 <FormMessage />

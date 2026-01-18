@@ -113,8 +113,15 @@ export const usersRelations = relations(users, ({ many }) => ({
 }));
 
 // === ZOD SCHEMAS ===
-export const insertProjectSchema = createInsertSchema(projects).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertTaskSchema = createInsertSchema(tasks).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertProjectSchema = createInsertSchema(projects, {
+  startDate: z.coerce.date().nullable(),
+  endDate: z.coerce.date().nullable(),
+}).omit({ id: true, createdAt: true, updatedAt: true });
+
+export const insertTaskSchema = createInsertSchema(tasks, {
+  startDate: z.coerce.date().nullable(),
+  dueDate: z.coerce.date().nullable(),
+}).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true, createdAt: true });
 
