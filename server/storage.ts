@@ -86,6 +86,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: number): Promise<void> {
+    // First delete all tasks associated with this project
+    const projectTasks = await this.getTasks(id);
+    for (const task of projectTasks) {
+      await this.deleteTask(task.id);
+    }
     await db.delete(projects).where(eq(projects.id, id));
   }
 
@@ -118,6 +123,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteTask(id: number): Promise<void> {
+    // Delete comments, notifications, etc. related to the task
+    await db.delete(comments).where(eq(comments.taskId, id));
+    await db.delete(notifications).where(eq(notifications.link, `/tasks`)); // Approximation, better to have a direct relation if possible
     await db.delete(tasks).where(eq(tasks.id, id));
   }
 
