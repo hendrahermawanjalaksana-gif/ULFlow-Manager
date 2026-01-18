@@ -1,11 +1,31 @@
 import { useUsers } from "@/hooks/use-users";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Mail, Briefcase } from "lucide-react";
+import { Mail, Briefcase, Trash2 } from "lucide-react";
 import { AddUserDialog } from "./team/add-user-dialog";
+import { Button } from "@/components/ui/button";
+import { useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { getUserColor, cn } from "@/lib/utils";
 
 export default function UsersPage() {
   const { data: users, isLoading } = useUsers();
+  const { toast } = useToast();
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Failed to delete user");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      toast({ title: "User deleted successfully" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    }
+  });
 
   return (
     <div className="p-8 max-w-[1600px] mx-auto">
@@ -24,12 +44,27 @@ export default function UsersPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {users?.map(user => (
-            <Card key={user.id} className="border-border shadow-sm hover:shadow-md transition-all group overflow-hidden">
+            <Card key={user.id} className="border-border shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
               <div className="h-2 bg-gradient-to-r from-blue-500 to-indigo-500" />
               <CardContent className="p-6 flex flex-col items-center text-center">
+                <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    onClick={() => {
+                      if (confirm("Are you sure you want to delete this user?")) {
+                        deleteMutation.mutate(user.id);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+
                 <Avatar className="h-20 w-20 border-4 border-white shadow-sm mb-4">
                   <AvatarImage src={user.profileImageUrl} />
-                  <AvatarFallback className="text-xl bg-slate-100 text-slate-600">
+                  <AvatarFallback className={cn("text-xl text-white", getUserColor(user.id))}>
                     {user.firstName?.[0]}{user.lastName?.[0]}
                   </AvatarFallback>
                 </Avatar>

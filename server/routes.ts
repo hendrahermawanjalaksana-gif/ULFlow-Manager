@@ -193,5 +193,10 @@ export async function registerRoutes(
     }
   });
 
+  app.delete(api.users.delete.path, isAuthenticated, async (req, res) => {
+    await storage.deleteUser(req.params.id);
+    res.status(204).send();
+  });
+
   return httpServer;
 }

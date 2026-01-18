@@ -36,6 +36,7 @@ export interface IStorage {
   // Users
   getUsers(): Promise<User[]>;
   createUser(user: { email: string; firstName: string; lastName: string }): Promise<User>;
+  deleteUser(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -129,6 +130,31 @@ export class DatabaseStorage implements IStorage {
     await db.delete(tasks).where(eq(tasks.id, id));
   }
 
+  // Users
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  async deleteUser(id: string): Promise<void> {
+    // Delete related notifications and comments first to avoid FK issues
+    await db.delete(notifications).where(eq(notifications.userId, id));
+    await db.delete(comments).where(eq(comments.authorId, id));
+    // Nullify or handle tasks assigned to this user
+    await db.update(tasks).set({ assigneeId: null }).where(eq(tasks.assigneeId, id));
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  async createUser(userData: { email: string; firstName: string; lastName: string }): Promise<User> {
+    // Note: Replit Auth users are usually created via OIDC, but we can manually insert for "Add User" feature
+    // In a real app, you'd likely invite them or use a placeholder
+    const [user] = await db.insert(users).values({
+      email: userData.email,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+    }).returning();
+    return user;
+  }
+
   // Comments
   async getComments(taskId: number): Promise<CommentWithAuthor[]> {
     const results = await db.select({
@@ -144,28 +170,6 @@ export class DatabaseStorage implements IStorage {
       ...r.comment,
       author: r.author
     }));
-  }
-
-  async createComment(insertComment: InsertComment): Promise<CommentWithAuthor> {
-    const [comment] = await db.insert(comments).values(insertComment).returning();
-    const [author] = await db.select().from(users).where(eq(users.id, insertComment.authorId));
-    return { ...comment, author };
-  }
-
-  // Users
-  async getUsers(): Promise<User[]> {
-    return await db.select().from(users);
-  }
-
-  async createUser(userData: { email: string; firstName: string; lastName: string }): Promise<User> {
-    // Note: Replit Auth users are usually created via OIDC, but we can manually insert for "Add User" feature
-    // In a real app, you'd likely invite them or use a placeholder
-    const [user] = await db.insert(users).values({
-      email: userData.email,
-      firstName: userData.firstName,
-      lastName: userData.lastName,
-    }).returning();
-    return user;
   }
 }
 

@@ -1,6 +1,7 @@
-import { CheckCircle2, Clock, PlayCircle, AlertCircle, TrendingUp, Activity } from "lucide-react";
+import { CheckCircle2, Clock, PlayCircle, AlertCircle, TrendingUp, Activity, User } from "lucide-react";
 import { useProjects } from "@/hooks/use-projects";
 import { useTasks } from "@/hooks/use-tasks";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   BarChart, 
   Bar, 
@@ -19,6 +20,7 @@ import {
   Legend
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
@@ -26,6 +28,7 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 export default function Dashboard() {
   const { data: projects, isLoading: loadingProjects } = useProjects();
   const { data: tasks, isLoading: loadingTasks } = useTasks();
+  const { user } = useAuth();
 
   if (loadingProjects || loadingTasks) {
     return (
@@ -41,6 +44,8 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  const assignedTasks = tasks?.filter(t => t.assigneeId === user?.id) || [];
 
   // Calculate Stats
   const taskStats = tasks?.reduce((acc: any, task) => {
@@ -86,7 +91,7 @@ export default function Dashboard() {
     <div id="dashboard-report" className="p-8 space-y-8 max-w-[1600px] mx-auto">
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Advanced Reports</h1>
+          <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
           <p className="text-muted-foreground mt-1">Comprehensive project and task analytics</p>
         </div>
         <div className="flex items-center gap-4">
@@ -123,6 +128,51 @@ export default function Dashboard() {
           className="text-amber-600 bg-amber-50" 
         />
       </div>
+
+      {/* Assigned Tasks Section */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }} 
+        animate={{ opacity: 1, y: 0 }} 
+        transition={{ duration: 0.4 }}
+      >
+        <Card className="border-border shadow-sm">
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
+            <div>
+              <CardTitle>My Tasks</CardTitle>
+              <CardDescription>Tasks currently assigned to you</CardDescription>
+            </div>
+            <User className="h-5 w-5 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            {assignedTasks.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4">No tasks assigned to you yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {assignedTasks.map((task) => (
+                  <div key={task.id} className="flex items-center justify-between p-3 rounded-lg border border-border/50 hover:bg-muted/30 transition-colors">
+                    <div className="flex flex-col gap-1">
+                      <span className="text-sm font-medium">{task.title}</span>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="text-[10px] uppercase">
+                          {task.status.replace('_', ' ')}
+                        </Badge>
+                        <span className="text-[10px] text-muted-foreground">
+                          Priority: {task.priority}
+                        </span>
+                      </div>
+                    </div>
+                    {task.dueDate && (
+                      <span className="text-xs text-muted-foreground">
+                        Due: {new Date(task.dueDate).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <motion.div 
