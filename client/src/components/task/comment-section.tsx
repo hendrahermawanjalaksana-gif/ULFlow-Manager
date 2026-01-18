@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useUsers } from "@/hooks/use-users";
 
 interface CommentSectionProps {
   taskId: number;
@@ -16,6 +17,7 @@ interface CommentSectionProps {
 export function CommentSection({ taskId }: CommentSectionProps) {
   const [content, setContent] = useState("");
   const { toast } = useToast();
+  const { data: users } = useUsers();
 
   const { data: comments, isLoading } = useQuery({
     queryKey: [buildUrl(api.comments.list.path, { taskId })],
@@ -48,9 +50,22 @@ export function CommentSection({ taskId }: CommentSectionProps) {
     <div className="space-y-4 mt-6 border-t pt-4">
       <h3 className="text-lg font-semibold">Comments</h3>
       
+      <div className="flex flex-wrap gap-2 mb-2">
+        <span className="text-xs text-muted-foreground">Mention:</span>
+        {users?.map(u => (
+          <button
+            key={u.id}
+            onClick={() => setContent(prev => prev + `@${u.firstName} `)}
+            className="text-xs bg-muted hover:bg-primary/10 hover:text-primary px-2 py-1 rounded transition-colors"
+          >
+            @{u.firstName}
+          </button>
+        ))}
+      </div>
+      
       <form onSubmit={handleSubmit} className="space-y-2">
         <Textarea
-          placeholder="Add a comment..."
+          placeholder="Add a comment... (use @name to mention)"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           className="min-h-[100px]"
