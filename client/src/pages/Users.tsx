@@ -74,13 +74,6 @@ export default function UsersPage() {
                   <Briefcase className="w-3 h-3" />
                   Team Member
                 </span>
-
-                <div className="mt-6 w-full pt-6 border-t border-slate-100">
-                  <a href={`mailto:${user.email}`} className="flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-                    <Mail className="w-4 h-4" />
-                    {user.email}
-                  </a>
-                </div>
               </CardContent>
             </Card>
           ))}
